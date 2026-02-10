@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu Plan Fitness</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --accent: #4ade80; /* Green accent */
+            --accent-hover: #22c55e;
+            --danger: #ef4444;
+            --border-radius: 12px;
+            --input-bg: #2d2d2d;
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (min-width: 900px) {
+            .container {
+                grid-template-columns: 350px 1fr;
+            }
+        }
+
+        h1, h2, h3 {
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            text-align: center;
+            grid-column: 1 / -1;
+            margin-bottom: 2rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: var(--input-bg);
+            border: 1px solid #404040;
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #121212;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: #404040;
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #505050;
+        }
+
+        .btn-full {
+            grid-column: 1 / -1;
+            width: 100%;
+            margin-top: 1rem;
+            background-color: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+        
+        .btn-full:hover {
+            background-color: rgba(74, 222, 128, 0.1);
+        }
+
+        /* Results Styles */
+        #results-container {
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        #results-container.visible {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+
+        .kpi-card {
+            background-color: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .macros-section {
+            margin-top: 1rem;
+        }
+
+        .macro-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #333;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .macro-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .details-list, .tips-list {
+            list-style: none;
+        }
+
+        .details-list li, .tips-list li {
+            margin-bottom: 0.8rem;
+            padding-left: 1rem;
+            border-left: 2px solid var(--accent);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: block;
+        }
+
+        /* Advanced Mode */
+        .advanced-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 1rem;
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .advanced-panel {
+            display: none;
+            margin-top: 1rem;
+            border-top: 1px solid #333;
+            padding-top: 1rem;
+        }
+
+        .advanced-panel.visible {
+            display: block;
+        }
+
+        .slider-group {
+            margin-bottom: 1rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #404040;
+            border-radius: 3px;
+            border: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            margin-top: -5px;
+        }
+
+        .disclaimer {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 2rem;
+            text-align: center;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🏋️ Tu Plan Fitness Inteligente</h1>
+
+        <!-- LEFT COLUMN: Form -->
+        <div class="card">
+            <h2>Datos Personales</h2>
+            <form id="fitness-form">
+                <div class="form-group">
+                    <label for="weight">Peso (kg) *</label>
+                    <input type="number" id="weight" min="20" max="300" placeholder="Ej: 75" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="height">Altura (cm) *</label>
+                    <input type="number" id="height" min="120" max="230" placeholder="Ej: 175" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="goal">Objetivo *</label>
+                    <select id="goal" required>
+                        <option value="lose">Definición (Perder Grasa)</option>
+                        <option value="maintain" selected>Mantenimiento</option>
+                        <option value="gain">Volumen (Ganar Músculo)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="activity">Nivel de Actividad</label>
+                    <select id="activity">
+                        <option value="1.2">Sedentario (Poco o nada ejercicio)</option>
+                        <option value="1.375">Ligero (1-3 días/sem)</option>
+                        <option value="1.55" selected>Moderado (3-5 días/sem)</option>
+                        <option value="1.725">Alto (6-7 días/sem)</option>
+                        <option value="1.9">Muy Alto (Físico, doble entreno)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Edad (Opcional)</label>
+                    <input type="number" id="age" min="10" max="90" placeholder="Ej: 30">
+                </div>
+
+                <div class="form-group">
+                    <label for="sex">Sexo (Opcional)</label>
+                    <select id="sex">
+                        <option value="neutral">Prefiero no decir / Estimación genérica</option>
+                        <option value="male">Hombre</option>
+                        <option value="female">Mujer</option>
+                    </select>
+                </div>
+
+                <button type="button" class="advanced-toggle" id="toggle-advanced">Mostrar opciones avanzadas</button>
+
+                <div class="advanced-panel" id="advanced-panel">
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span>Ajuste Calorías (%)</span>
+                            <span id="cal-adj-val">0%</span>
+                        </div>
+                        <input type="range" id="cal-adj" min="-30" max="30" value="0" step="1">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span>Proteína (g/kg)</span>
+                            <span id="prot-factor-val">2.0</span>
+                        </div>
+                        <input type="range" id="prot-factor" min="1.6" max="2.5" value="2.0" step="0.1">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span>Grasas (g/kg)</span>
+                            <span id="fat-factor-val">0.8</span>
+                        </div>
+                        <input type="range" id="fat-factor" min="0.5" max="1.5" value="0.8" step="0.1">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn-secondary" id="btn-reset">Reiniciar</button>
+                    <button type="submit" class="btn-primary" id="btn-calc">Calcular</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- RIGHT COLUMN: Results -->
+        <div id="results-container">
+            <!-- KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <span class="kpi-value" id="kpi-calories">0</span>
+                    <span class="kpi-label">kcal/día</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-value" id="kpi-bmi">0</span>
+                    <span class="kpi-label">IMC</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-value" id="kpi-protein">0g</span>
+                    <span class="kpi-label">Proteína</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-value" id="kpi-carbs">0g</span>
+                    <span class="kpi-label">Carbos</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-value" id="kpi-fats">0g</span>
+                    <span class="kpi-label">Grasas</span>
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div class="card">
+                <h3>📊 Detalles del Plan</h3>
+                <ul class="details-list">
+                    <li><strong>Categoría IMC:</strong> <span id="detail-bmi-cat">-</span></li>
+                    <li><strong>Peso Saludable (est):</strong> <span id="detail-healthy-weight">-</span> kg</li>
+                    <li><strong>TDEE (Mantenimiento):</strong> <span id="detail-tdee">-</span> kcal</li>
+                    <li><strong>Estrategia:</strong> <span id="detail-strategy">-</span> (<span id="detail-adj-percent">-</span>%)</li>
+                    <li><strong>Rango Recomendado:</strong> <span id="detail-range">-</span> kcal</li>
+                </ul>
+
+                <div class="macros-section">
+                    <h3>Distribución de Macros</h3>
+                    <div style="margin-bottom: 0.5rem; font-size: 0.9rem;">
+                        <span style="color: #4ade80">Proteína</span> • 
+                        <span style="color: #60a5fa">Carbos</span> • 
+                        <span style="color: #fbbf24">Grasas</span>
+                    </div>
+                    <div class="macro-bar" style="display: flex;">
+                        <div id="bar-protein" style="background-color: #4ade80; height: 100%;"></div>
+                        <div id="bar-carbs" style="background-color: #60a5fa; height: 100%;"></div>
+                        <div id="bar-fats" style="background-color: #fbbf24; height: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advice -->
+            <div class="card">
+                <h3>💡 Consejos Rápidos</h3>
+                <ul class="tips-list" id="tips-list">
+                    <!-- Tips dynamicos -->
+                </ul>
+                <button class="btn-full" id="btn-copy">📋 Copiar Plan al Portapapeles</button>
+            </div>
+
+            <p class="disclaimer">
+                * Los resultados son orientativos basados en fórmulas estándar (Mifflin-St Jeor / IMC). 
+                No sustituyen el consejo de un profesional de la salud o nutricionista.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            weight: '',
+            height: '',
+            goal: 'maintain',
+            activity: '1.55',
+            age: '',
+            sex: 'neutral',
+            advanced: {
+                calAdj: 0,
+                protFactor: 2.0,
+                fatFactor: 0.8
+            }
+        };
+
+        // --- DOM Elements ---
+        const form = document.getElementById('fitness-form');
+        const inputs = {
+            weight: document.getElementById('weight'),
+            height: document.getElementById('height'),
+            goal: document.getElementById('goal'),
+            activity: document.getElementById('activity'),
+            age: document.getElementById('age'),
+            sex: document.getElementById('sex'),
+            advancedToggle: document.getElementById('toggle-advanced'),
+            advancedPanel: document.getElementById('advanced-panel'),
+            calAdj: document.getElementById('cal-adj'),
+            protFactor: document.getElementById('prot-factor'),
+            fatFactor: document.getElementById('fat-factor'),
+            // Labels for sliders
+            calAdjVal: document.getElementById('cal-adj-val'),
+            protFactorVal: document.getElementById('prot-factor-val'),
+            fatFactorVal: document.getElementById('fat-factor-val')
+        };
+        const results = {
+            container: document.getElementById('results-container'),
+            kpiCal: document.getElementById('kpi-calories'),
+            kpiBmi: document.getElementById('kpi-bmi'),
+            kpiProt: document.getElementById('kpi-protein'),
+            kpiCarbs: document.getElementById('kpi-carbs'),
+            kpiFats: document.getElementById('kpi-fats'),
+            bmiCat: document.getElementById('detail-bmi-cat'),
+            healthyWeight: document.getElementById('detail-healthy-weight'),
+            tdee: document.getElementById('detail-tdee'),
+            strategy: document.getElementById('detail-strategy'),
+            adjPercent: document.getElementById('detail-adj-percent'),
+            range: document.getElementById('detail-range'),
+            tipsList: document.getElementById('tips-list'),
+            bars: {
+                prot: document.getElementById('bar-protein'),
+                carbs: document.getElementById('bar-carbs'),
+                fats: document.getElementById('bar-fats')
+            }
+        };
+
+        // --- Logic ---
+
+        function calculateResults() {
+            // Validations
+            const weight = parseFloat(state.weight);
+            const height = parseFloat(state.height);
+            
+            if (!weight || weight < 20 || weight > 300) return null;
+            if (!height || height < 120 || height > 230) return null;
+
+            const age = state.age ? parseInt(state.age) : null;
+            if (state.age && (age < 10 || age > 90)) return null;
+
+            // 1. BMI
+            const heightM = height / 100;
+            const bmi = weight / (heightM * heightM);
+            let bmiCat = "Normal";
+            if (bmi < 18.5) bmiCat = "Bajo Peso";
+            else if (bmi >= 25 && bmi < 30) bmiCat = "Sobrepeso";
+            else if (bmi >= 30) bmiCat = "Obesidad";
+
+            const healthyMin = (18.5 * heightM * heightM).toFixed(1);
+            const healthyMax = (24.9 * heightM * heightM).toFixed(1);
+
+            // 2. BMR & TDEE
+            let bmr;
+            if (age && state.sex !== 'neutral') {
+                // Mifflin-St Jeor
+                if (state.sex === 'male') {
+                    bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+                } else {
+                    bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+                }
+            } else {
+                // Approximation
+                bmr = 24 * weight;
+            }
+
+            const tdee = bmr * parseFloat(state.activity);
+
+            // 3. Goal Adjustment
+            let targetCalories = tdee * (1 + (state.advanced.calAdj / 100));
+
+            // 4. Macros
+            const proteinG = weight * state.advanced.protFactor;
+            const fatsG = weight * state.advanced.fatFactor;
+            
+            const proteinKcal = proteinG * 4;
+            const fatsKcal = fatsG * 9;
+            const remainingKcal = targetCalories - proteinKcal - fatsKcal;
+            const carbsG = Math.max(0, remainingKcal / 4);
+
+            return {
+                bmi: bmi.toFixed(1),
+                bmiCat,
+                healthyRange: `${healthyMin} - ${healthyMax}`,
+                tdee: Math.round(tdee),
+                targetCal: Math.round(targetCalories),
+                macros: {
+                    p: Math.round(proteinG),
+                    f: Math.round(fatsG),
+                    c: Math.round(carbsG)
+                },
+                percentages: {
+                    p: Math.round((proteinKcal / targetCalories) * 100),
+                    f: Math.round((fatsKcal / targetCalories) * 100),
+                    c: Math.round(((carbsG * 4) / targetCalories) * 100)
+                }
+            };
+        }
+
+        function updateUI() {
+            const data = calculateResults();
+            if (!data) return;
+
+            // Show results
+            results.container.classList.add('visible');
+            
+            // KPIs
+            results.kpiCal.textContent = data.targetCal;
+            results.kpiBmi.textContent = data.bmi;
+            results.kpiProt.textContent = data.macros.p + ' g';
+            results.kpiCarbs.textContent = data.macros.c + ' g';
+            results.kpiFats.textContent = data.macros.f + ' g';
+
+            // Details
+            results.bmiCat.textContent = data.bmiCat;
+            results.healthyWeight.textContent = data.healthyRange;
+            results.tdee.textContent = data.tdee;
+            
+            let stratText = "Mantenimiento";
+            if (state.advanced.calAdj < -5) stratText = "Déficit (Perder Grasa)";
+            if (state.advanced.calAdj > 5) stratText = "Superávit (Ganar Músculo)";
+            
+            results.strategy.textContent = stratText;
+            const sign = state.advanced.calAdj > 0 ? '+' : '';
+            results.adjPercent.textContent = `${sign}${state.advanced.calAdj}`;
+
+            // Range (approx +/- 5% of target)
+            const rangeMin = Math.round(data.targetCal * 0.95);
+            const rangeMax = Math.round(data.targetCal * 1.05);
+            results.range.textContent = `${rangeMin} - ${rangeMax}`;
+
+            // Macro Bars
+            results.bars.prot.style.width = `${data.percentages.p}%`;
+            results.bars.carbs.style.width = `${data.percentages.c}%`;
+            results.bars.fats.style.width = `${data.percentages.f}%`;
+
+            // Tips
+            results.tipsList.innerHTML = '';
+            let tips = [];
+            if (state.goal === 'lose') {
+                tips = [
+                    "Prioriza la ingesta de proteína para mantener músculo.",
+                    "Aumenta el consumo de fibra (verduras) para la saciedad.",
+                    "Entrena fuerza regularmente.",
+                    "Ten paciencia, busca perder 0.5-1% de peso por semana."
+                ];
+            } else if (state.goal === 'gain') {
+                tips = [
+                    "El superávit debe ser controlado para no ganar mucha grasa.",
+                    "Prioriza la sobrecarga progresiva en el gimnasio.",
+                    "El descanso y el sueño son clave para crecer.",
+                    "No temas a los carbohidratos, son tu energía."
+                ];
+            } else {
+                tips = [
+                    "La consistencia es la clave del mantenimiento.",
+                    "Sigue entrenando duro para mejorar composición corporal (recomposición).",
+                    "Monitoriza tu peso semanalmente y ajusta calorías si es necesario.",
+                    "Disfruta de la flexibilidad de la dieta."
+                ];
+            }
+            tips.forEach(tip => {
+                const li = document.createElement('li');
+                li.textContent = tip;
+                results.tipsList.appendChild(li);
+            });
+        }
+
+        function setDefaultAdvancedValues() {
+            // Set defaults based on goal only if user hasn't messed with them manually too much, 
+            // or we enforce it on goal change. Here we enforce on goal change for better UX.
+            let defaultAdj = 0;
+            if (state.goal === 'lose') defaultAdj = -20;
+            if (state.goal === 'gain') defaultAdj = 12;
+            
+            state.advanced.calAdj = defaultAdj;
+            inputs.calAdj.value = defaultAdj;
+            inputs.calAdjVal.textContent = (defaultAdj > 0 ? '+' : '') + defaultAdj + '%';
+        }
+
+        // --- Event Handlers ---
+
+        function handleInput(e) {
+            const { id, value } = e.target;
+            
+            // Map inputs to state
+            if (id in state) {
+                state[id] = value;
+            } else if (id === 'cal-adj') {
+                state.advanced.calAdj = parseInt(value);
+                inputs.calAdjVal.textContent = (value > 0 ? '+' : '') + value + '%';
+                updateUI(); // Real-time update for sliders
+            } else if (id === 'prot-factor') {
+                state.advanced.protFactor = parseFloat(value);
+                inputs.protFactorVal.textContent = value;
+                updateUI();
+            } else if (id === 'fat-factor') {
+                state.advanced.fatFactor = parseFloat(value);
+                inputs.fatFactorVal.textContent = value;
+                updateUI();
+            }
+
+            if (id === 'goal') {
+                setDefaultAdvancedValues();
+            }
+
+            saveState();
+        }
+
+        function saveState() {
+            localStorage.setItem('fitnessAppState', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('fitnessAppState');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                Object.assign(state, parsed);
+                
+                // Populate fields
+                inputs.weight.value = state.weight;
+                inputs.height.value = state.height;
+                inputs.goal.value = state.goal;
+                inputs.activity.value = state.activity;
+                inputs.age.value = state.age;
+                inputs.sex.value = state.sex;
+                
+                inputs.calAdj.value = state.advanced.calAdj;
+                inputs.protFactor.value = state.advanced.protFactor;
+                inputs.fatFactor.value = state.advanced.fatFactor;
+
+                // Update label values
+                inputs.calAdjVal.textContent = (state.advanced.calAdj > 0 ? '+' : '') + state.advanced.calAdj + '%';
+                inputs.protFactorVal.textContent = state.advanced.protFactor;
+                inputs.fatFactorVal.textContent = state.advanced.fatFactor;
+            }
+        }
+
+        function copyPlan() {
+            const data = calculateResults();
+            if (!data) return;
+
+            const text = `
+🏋️ Mi Plan Fitness
+------------------
+Objetivo: ${document.getElementById('goal').options[document.getElementById('goal').selectedIndex].text}
+Calorías diarias: ${data.targetCal} kcal
+
+Macros:
+🍖 Proteína: ${data.macros.p}g
+🍚 Carbos: ${data.macros.c}g
+🥑 Grasas: ${data.macros.f}g
+
+Generado en Tu Plan Fitness Web.
+            `.trim();
+
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = document.getElementById('btn-copy').textContent;
+                document.getElementById('btn-copy').textContent = "✅ ¡Copiado!";
+                setTimeout(() => {
+                    document.getElementById('btn-copy').textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // --- Initialization ---
+
+        // Listeners
+        form.addEventListener('input', handleInput);
+        form.addEventListener('change', handleInput); // For selects
+        
+        document.getElementById('btn-calc').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (form.checkValidity()) {
+                updateUI();
+                // Scroll to results on mobile
+                if (window.innerWidth < 900) {
+                    results.container.scrollIntoView({ behavior: 'smooth' });
+                }
+            } else {
+                form.reportValidity();
+            }
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            if (confirm("¿Borrar todos los datos?")) {
+                localStorage.removeItem('fitnessAppState');
+                location.reload();
+            }
+        });
+
+        document.getElementById('btn-copy').addEventListener('click', copyPlan);
+
+        inputs.advancedToggle.addEventListener('click', () => {
+            inputs.advancedPanel.classList.toggle('visible');
+            const isVisible = inputs.advancedPanel.classList.contains('visible');
+            inputs.advancedToggle.textContent = isVisible ? "Ocultar opciones avanzadas" : "Mostrar opciones avanzadas";
+        });
+
+        // Load
+        loadState();
+    </script>
+</body>
+</html>
